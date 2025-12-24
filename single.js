@@ -96,6 +96,9 @@ class Viewport {
     // Handlers
     this.vim = new VimHandler(this);
     this.search = new SearchHandler(this);
+
+    // Mouse capture state (for status bar)
+    this.mouseEnabled = true;
   }
 
   get height() { return Math.max(1, process.stdout.rows - 1); }
@@ -321,7 +324,8 @@ class Viewport {
         }
       }
       const tips = inVisual ? 'y:yank ' : '';
-      leftPart = `${modeStr} ${selInfo}${scrollIndicator}${searchStatus ? searchStatus + ' ' : ''}${tips}Esc:exit`;
+      const mouseIndicator = this.mouseEnabled ? '' : '[SELECT] ';
+      leftPart = `${modeStr} ${selInfo}${scrollIndicator}${mouseIndicator}${searchStatus ? searchStatus + ' ' : ''}${tips}Esc:exit`;
     }
 
     const pos = `[${from}-${to}/${totalLines}] ${pctStr}`;
@@ -534,6 +538,7 @@ const VIRTUAL_ROWS = parseInt(process.env.BUKOWSKI_ROWS) || (process.stdout.rows
 
 setTimeout(() => {
   const vp = new Viewport();
+  let mouseEnabled = true;
 
   // Spawn Claude with large virtual terminal (matches xterm buffer)
   const claude = pty.spawn('node', [claudePath, ...process.argv.slice(2)], {
@@ -567,6 +572,17 @@ setTimeout(() => {
     // Search mode input
     if (vp.search.isActive) {
       vp.search.handleKey(str);
+      return;
+    }
+
+    // Ctrl+G toggles mouse capture (for native terminal selection)
+    if (str === '\x07') {
+      mouseEnabled = !mouseEnabled;
+      vp.mouseEnabled = mouseEnabled;  // For status bar display
+      process.stdout.write(mouseEnabled
+        ? '\x1b[?1000h\x1b[?1006h'
+        : '\x1b[?1000l\x1b[?1006l');
+      vp.draw();
       return;
     }
 
