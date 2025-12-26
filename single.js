@@ -65,7 +65,7 @@ showSplash();
 class Viewport {
   constructor() {
     const cols = process.stdout.columns || 80;
-    const rows = parseInt(process.env.BUKOWSKI_ROWS) || (process.stdout.rows || 24);
+    const rows = parseInt(process.env.BUKOWSKI_ROWS) || ((process.stdout.rows || 24) - 1);
 
     this.term = new Terminal({
       cols,
@@ -534,7 +534,7 @@ process.on('exit', cleanup);
 
 // Delay startup to show splash
 const SPLASH_DURATION = 2000;  // 2 seconds
-const VIRTUAL_ROWS = parseInt(process.env.BUKOWSKI_ROWS) || (process.stdout.rows || 24);
+const VIRTUAL_ROWS = parseInt(process.env.BUKOWSKI_ROWS) || ((process.stdout.rows || 24) - 1);
 
 setTimeout(() => {
   const vp = new Viewport();
@@ -652,11 +652,12 @@ setTimeout(() => {
   // Mouse mode
   process.stdout.write('\x1b[?1000h\x1b[?1006h');
 
-  // Resize - only change columns, keep virtual rows constant
+  // Resize - update both columns and rows (accounting for status bar)
   process.stdout.on('resize', () => {
     const cols = process.stdout.columns || 80;
-    claude.resize(cols, VIRTUAL_ROWS);
-    vp.resize(cols, VIRTUAL_ROWS);
+    const rows = (process.stdout.rows || 24) - 1;
+    claude.resize(cols, rows);
+    vp.resize(cols, rows);
   });
 
   // Signal handlers
