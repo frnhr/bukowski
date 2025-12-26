@@ -1,0 +1,6 @@
+[cmd] afplay -v 2 /System/Library/Sounds/Ping.aiff
+[cwd] /Volumes/Projects/bukowski
+[time] 2025-12-25T00:31:29.429279
+[mode] exec-safe (no shell)
+[---]
+[exit] 0

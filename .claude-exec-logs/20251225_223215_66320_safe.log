@@ -1,0 +1,6 @@
+[cmd] afplay -v 5 /System/Library/Sounds/Morse.aiff
+[cwd] /Volumes/Projects/bukowski
+[time] 2025-12-25T22:32:15.549484
+[mode] exec-safe (no shell)
+[---]
+[exit] 0

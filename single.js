@@ -575,8 +575,8 @@ setTimeout(() => {
       return;
     }
 
-    // Ctrl+G toggles mouse capture (for native terminal selection)
-    if (str === '\x07') {
+    // Ctrl+T toggles mouse capture (for native terminal selection)
+    if (str === '\x14') {
       mouseEnabled = !mouseEnabled;
       vp.mouseEnabled = mouseEnabled;  // For status bar display
       process.stdout.write(mouseEnabled
